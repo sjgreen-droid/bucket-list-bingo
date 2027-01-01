@@ -193,9 +193,15 @@ dialog::backdrop{opacity:0;transition:opacity .2s,overlay .2s allow-discrete,dis
 <dialog id="sv" aria-labelledby="svh"><h2 id="svh">배경화면 만들기</h2>
  <div id="pv"><canvas id="pc0" aria-hidden="true"></canvas><img id="im" alt="완성된 배경화면"><span id="clock">9:41</span></div>
  <div class="row" id="sws2" role="group" aria-label="배경색"></div>
+ <button id="auo" class="text" hidden>다음부터 자동으로 바꾸기</button>
  <label for="dev" id="devl">화면 크기</label><select id="dev"></select>
- <p id="msg" role="status"></p>
- <div class="two" id="act"><button id="svx" class="soft">닫기</button><button id="svg" class="solid">이미지 저장</button></div></dialog>
+ <p id="msg" role="status"></p> <div class="two" id="act"><button id="svx" class="soft">닫기</button><button id="svg" class="solid">이미지 저장</button></div></dialog>
+<style>#auo{display:block;margin:2px auto 8px}#au h2{font-size:18px;font-weight:500;line-height:1.35;margin:0 0 10px}#au p,#au ol{margin:0 0 12px;font-size:15px}#au ol{padding-left:22px}#au li{margin-bottom:6px}#au .solid,#au .soft{width:100%;min-height:48px}#aub{display:grid;gap:8px}#aub .text{justify-self:center}#aum{color:#6b6457}#aum:empty{display:none}</style>
+<dialog id="au" aria-labelledby="auh"><h2 id="auh">배경화면 자동으로 바꾸기</h2>
+ <p>한 번만 설정하면, 동그라미를 치고 done을 누를 때마다 배경화면이 바뀌어요.</p>
+ <ol id="aus"></ol>
+ <p id="aum" role="status"></p>
+ <div id="aub"><button id="aut" class="solid">지금 바꿔보기</button><button id="auq" class="text">AI에게 물어볼 말 복사</button><button id="auf" class="text">자동 바꾸기 끄기</button><button id="aux" class="soft">닫기</button></div></dialog>
 <dialog id="rec" aria-labelledby="rch"><h2 id="rch" lang="en">archive</h2><div class="scroll" id="ms" role="group" aria-label="빙고판 고르기"></div><div id="ls"></div><div class="two" id="act2"><button id="rcx" class="soft">닫기</button><button id="mk" class="solid">이미지 저장</button></div></dialog>
 <dialog id="cf" aria-labelledby="cfh"><h2 id="cfh">모든 칸을 비울까요?</h2><p>지금 보이는 빙고판의 그림과 글자가 모두 지워지고, 되돌릴 수 없어요.</p><div class="two"><button id="cfn" class="soft">그대로 두기</button><button id="cfy" class="solid">비우기</button></div></dialog>
 <script>
@@ -380,7 +386,7 @@ function hint(){
   const d=cells().filter(c=>c.done).length,b=runs(cells(),S.n).length;
   h.textContent=`${d}칸 달성${b?`, 빙고 ${b}줄`:''}`;h.hidden=!d;
 }
-let marking=false,kind='wall',month='';
+let marking=false,dirty=false,kind='wall',month='';
 const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
 let pick=-1;
 const name=(c,i)=>c.items.filter(o=>o.t==='t').map(o=>o.str.replace(/\s+/g,' ')).join(' ')||`${i+1}번 칸`;
@@ -389,20 +395,38 @@ function bar(){
   const c=pick>=0&&cells()[pick];$('one').hidden=!c;$('who').textContent=c?name(c,pick):'달성한 칸을 누르세요.';
   if(c){$('note').value=c.note||'';$('day').value=c.done}
 }
-function mark(i){if(i===mid())return;const c=cells()[i];pick=i;if(!c.done){const was=runs(cells(),S.n);c.done=today();ring(c,i,true,c.done);strokeLines(was);hint();save()}fold($('dbar'),bar)}
+function mark(i){if(i===mid())return;const c=cells()[i];pick=i;if(!c.done){dirty=true;const was=runs(cells(),S.n);c.done=today();ring(c,i,true,c.done);strokeLines(was);hint();save()}fold($('dbar'),bar)}
 function mode(v){marking=v;pick=-1;$('home').classList.toggle('marking',v);const D=$('dbar');D.getAnimations().forEach(a=>a.cancel());
   if(v&&D.hidden)fold(D,()=>{D.hidden=false;bar()});else if(!v&&!D.hidden){const a=calm.matches?null:D.animate([{height:D.offsetHeight+'px',overflow:'hidden'},{height:0,paddingBlock:0,opacity:0,overflow:'hidden'}],{duration:200,easing:EASE});if(a)a.onfinish=()=>{if(!marking)D.hidden=true};else D.hidden=true}
   $('dn').setAttribute('aria-pressed',v);$('dn').textContent=v?'done':'check';bar()}
 $('note').oninput=e=>{cells()[pick].note=e.target.value;save()};
 $('day').onchange=e=>{const c=cells()[pick];if(e.target.value){c.done=e.target.value;thumb(pick);save()}else e.target.value=c.done};
-$('un').onclick=()=>{const c=cells()[pick],was=runs(cells(),S.n),d=c.done;c.done='';ring(c,pick,false,d);strokeLines(was);pick=-1;fold($('dbar'),bar);hint();save()};
+$('un').onclick=()=>{const c=cells()[pick],was=runs(cells(),S.n),d=c.done;dirty=true;c.done='';ring(c,pick,false,d);strokeLines(was);pick=-1;fold($('dbar'),bar);hint();save()};
 function swap(k){
   if(k!==S.at){S.m[S.at]={bg:S.bg,title:S.title};S.at=k;Object.assign(S,S.m[k]);S.n=k==='y'?S.yn:3}
   pick=-1;if(shown)move($('title'),{opacity:0,translate:'-8px 0'},320);$('title').value=S.title;$('ns').hidden=k!=='y';for(const b of $('bs').children)b.setAttribute('aria-pressed',b.dataset.b===k);
   board();bar();color(S.bg);sky.set(k);fonts(cells()).then(all);
 }
 $('bs').onclick=e=>{const k=e.target.dataset.b;if(k)swap(k)};
-$('dn').onclick=()=>mode(!marking);
+$('dn').onclick=()=>{const end=marking&&dirty;mode(!marking);dirty=false;if(!end)return;
+  if(autoOn())return setWall();
+  const b=document.createElement('button');b.className='text';b.textContent='배경화면도 바꾸기';b.onclick=()=>show('wall');$('hint').hidden=false;$('hint').append(' ',b)};
+/* iOS: copy the wallpaper, then run the person's own shortcut, which sets whatever image is on the clipboard.
+   SHORTCUT: iCloud link of the ready-made shortcut. While empty, the two-step recipe is shown instead. */
+const SHORTCUT='',SNAME='버킷빙고',autoOn=()=>{try{return IOS&&!INAPP&&localStorage.getItem(KEY+'-auto')==='1'}catch(e){return false}},autoSet=v=>{try{localStorage.setItem(KEY+'-auto',v?'1':'')}catch(e){}};
+async function setWall(){
+  const png=(async()=>{const v=now();await fonts(v.l,v.title);const b=await new Promise(r=>wall().toBlob(r,'image/png'));if(!b)throw 0;return b})();
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SNAME);return true}
+  catch(e){const s='배경화면을 바로 바꾸지 못했어요. ';if($('au').open)$('aum').textContent=s+'이미지 저장으로 바꿔주세요.';else{const b=document.createElement('button');b.className='text';b.textContent='직접 바꾸기';b.onclick=()=>show('wall');$('hint').hidden=false;$('hint').textContent=s;$('hint').append(b)}return false}
+}
+function autoDlg(){
+  $('aus').innerHTML=(SHORTCUT?[`<a href="${SHORTCUT}" target="_blank" rel="noopener">단축어 받기</a>를 누르고 추가해요.`]:[`단축어 앱에서 새 단축어를 만들고 이름을 '${SNAME}'로 지어요.`,'\'클립보드 가져오기\'와 \'배경화면 사진 설정\'을 차례로 넣고, 미리보기는 꺼요.']).concat('여기로 돌아와 \'지금 바꿔보기\'를 눌러요.').map(t=>`<li>${t}</li>`).join('');
+  $('aum').textContent='';$('auq').hidden=!!SHORTCUT;$('auf').hidden=!autoOn();$('sv').close();$('au').showModal();
+}
+$('auo').onclick=autoDlg;$('aux').onclick=()=>$('au').close();$('auf').onclick=()=>{autoSet(false);$('auf').hidden=true;$('aum').textContent='껐어요. 이제 직접 저장해서 바꿔요.'};
+$('aut').onclick=async()=>{if(await setWall()){autoSet(true);$('auf').hidden=false;$('aum').textContent='배경화면이 바뀌었다면 끝이에요. 이제 done만 누르면 돼요.'}};
+$('auq').onclick=async()=>{const q=`아이폰 단축어 앱에서 "${SNAME}"라는 단축어를 만들고 싶어. 동작은 두 개야. 1) 클립보드 가져오기 2) 그 이미지로 배경화면 사진 설정(미리보기 보기 끄기, 피사체에 맞춰 자르기 끄기). 내 iOS 버전을 먼저 물어보고, 내가 따라 누를 수 있게 한 단계씩 짧게 알려줘. 막히면 화면 사진을 보낼게.`;
+  try{await navigator.clipboard.writeText(q);$('aum').textContent='복사했어요. 쓰는 AI 대화창에 붙여 넣어보세요.'}catch(e){$('aum').textContent=q}};
 let shown='',stopC=()=>{};
 const ripple=()=>thumbs.forEach((v,i)=>move(v,{opacity:0,translate:'0 7px'},300,((i%S.n)+(i/S.n|0))*(S.n===3?38:22)));
 function board(){
@@ -627,7 +651,7 @@ function card(){
 }
 function show(k){
   kind=k;const q=k==='card';$('svh').textContent=q?'이미지 저장':'배경화면 만들기';$('pv').className=q?'flat':'';
-  $('clock').hidden=$('dev').hidden=$('devl').hidden=$('sws2').hidden=q;
+  $('auo').hidden=q||!IOS||INAPP;$('auo').textContent=autoOn()?'자동 바꾸기 설정':'다음부터 자동으로 바꾸기';$('clock').hidden=$('dev').hidden=$('devl').hidden=$('sws2').hidden=q;
   press();if(!$('sv').open)$('sv').showModal();make();
 }
 $('mk').onclick=()=>{$('rec').close();show('card')};
