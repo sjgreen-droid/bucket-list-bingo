@@ -1,0 +1,5 @@
+taza.woff2 ("LCC Taza") is a modified version of Un Taza 1.02.
+Copyright (C) 1998-2008 Koaunghi Un; TrueType conversion by Won-kyu Park.
+Changes (2027-01-01): Hangul glyphs only, tighter advance widths, renamed.
+Licensed under the GNU General Public License, version 2 or later: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Original source: Debian/Ubuntu package fonts-unfonts-extra, https://packages.debian.org/source/sid/fonts-unfonts-extra

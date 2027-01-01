@@ -1,0 +1,16 @@
+{
+ "name": "버킷리스트 빙고",
+ "short_name": "버킷 빙고",
+ "description": "한 해의 버킷리스트를 빙고판에 담아 배경화면으로 저장해요",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#427036",
+ "theme_color": "#427036",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
