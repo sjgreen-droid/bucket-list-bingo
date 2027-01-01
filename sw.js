@@ -1,5 +1,5 @@
 /* 버킷리스트 빙고: works offline. Boards stay in this browser's storage, never here. */
-const V='lccb-6f8424385a',CORE=['./','./manifest.webmanifest','./taza.woff2','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./icon-32.png'];
+const V='lccb-77a4105e53',CORE=['./','./manifest.webmanifest','./taza.woff2','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./icon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('lccb-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

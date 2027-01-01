@@ -688,7 +688,7 @@ function tip(){
   if(INAPP){
     const kakao=/KAKAOTALK/i.test(UA);
     if(kakao||!IOS){s='여기서 만들면 빙고판이 남지 않을 수 있어요. 시작하기 전에 브라우저로 열어주세요.';b=['브라우저로 열기',()=>{location.href=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(PAGE):'intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(PAGE)+';end'}]}
-    else{s='여기서 만들면 빙고판이 남지 않을 수 있어요. 화면의 메뉴(···)에서 외부 브라우저로 열거나, 주소를 복사해 Safari에서 시작해주세요.';b=['주소 복사',async e=>{const x=e.currentTarget;try{await navigator.clipboard.writeText(PAGE);x.textContent='복사했어요'}catch(_){prompt('주소를 복사해주세요.',PAGE)}}]}
+    else{s='여기서 만들면 빙고판이 남지 않을 수 있어요. 화면의 메뉴(···)에서 외부 브라우저로 열거나, 주소를 복사해 Safari나 크롬에서 시작해주세요.';b=['주소 복사',async e=>{const x=e.currentTarget;try{await navigator.clipboard.writeText(PAGE);x.textContent='복사했어요'}catch(_){prompt('주소를 복사해주세요.',PAGE)}}]}
   }else if(IOS)s='공유 버튼에서 홈 화면에 추가한 다음, 그 아이콘으로 열어 시작해보세요. 그래야 빙고판이 오래 남아요.';
   else if(bip){s='설치해두면 아이콘 하나로 바로 열려요.';b=['설치하기',async()=>{const p=bip;bip=null;p.prompt();await p.userChoice;tip()}]}
   else return;
